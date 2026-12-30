@@ -215,6 +215,7 @@ export type { Command, CoreEnv, BotConfig, RouteHandler } from './types';
    - A configured GET route works without a signature
    - Every `isAllowed` case in the 2c table
 3. Rewrite `README.md`: what it is, how to install it, a minimal bot, how to register commands, and how to release a version.
+   - Add an "AI assistance" section: Claude Code assisted development, and all planning and final code decisions were human. Say which parts AI wrote, so it matches the co-author lines in the history.
 4. Remove empty folders and `scripts/` from the `tsconfig.json` include.
 
 **Checks**
