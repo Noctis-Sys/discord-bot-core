@@ -1,42 +1,61 @@
-# Cloudflare Workers
+# discord-bot-core
 
-STOP. Your knowledge of Cloudflare Workers APIs and limits may be outdated. Always retrieve current documentation before any Workers, KV, R2, D1, Durable Objects, Queues, Vectorize, AI, or Agents SDK task.
+Guidance for coding agents working in this repository. `CLAUDE.md` imports this file, so edit it here only.
 
-## Docs
+## What this is
 
-- https://developers.cloudflare.com/workers/
-- MCP: `https://docs.mcp.cloudflare.com/mcp`
+`@noctis-sys/discord-bot-core` is an installable package that any Discord bot on Cloudflare Workers can build on with `createBot`. It handles the parts every bot shares: request signature checks, interaction dispatch, option helpers, access checks and command registration.
 
-For all limits and quotas, retrieve from the product's `/platform/limits/` page. eg. `/workers/platform/limits`
+It is **not a bot** and is never deployed. It has no Worker, bindings, secrets or database. Bots install it from GitHub by tag, and it ships TypeScript source with no build step.
+
+The repo began as a copy of a bot called kingbot and is being refactored in phases. **`CORE_PLAN.md` is the source of truth** for the phases, their checks and the design decisions. Until Phase 2 is finished, `src/commands/`, `src/util/verification.ts`, `scripts/register.ts` and `src/temp-env.d.ts` are leftovers waiting to be moved or deleted.
+
+## What belongs here
+
+Ask: **would a bot with completely different commands still need it?** If not, it belongs in the bot's own repo.
+
+## Rules
+
+1. **Work one phase at a time.** Stop at the end of each phase, report the results of its checks, and wait for Carter.
+2. **Phase 2 is Carter's.** Do not write or complete `Command<E>`, `createBot`, `isAllowed` or `runRegister`. Review them, explain, and point to problems. Give hints before answers.
+3. **Never run `wrangler deploy`, remote D1 commands or any `register:prod:*` script.** Carter runs those.
+4. **Preserve behavior.** Kingbot must respond exactly as it does today. List any improvement you spot instead of making it.
+5. **Do not commit or push** unless Carter asks.
+6. If the code disagrees with `CORE_PLAN.md`, stop and say so.
+
+## Target layout
+
+```
+src/
+  index.ts          public exports only
+  createBot.ts      request pipeline: GET routes, signature check, dispatch
+  types.ts          Command, CoreEnv, BotConfig, RouteHandler
+  errorReply.ts     ephemeral failure reply
+  options.ts        slash-command option and modal input helpers
+  verification.ts   isAllowed
+  register.ts       runRegister (Node only, separate entry point)
+test/
+  smoke.ts
+```
 
 ## Commands
 
-| Command                                                    | Purpose                   |
-| ---------------------------------------------------------- | ------------------------- |
-| `npx wrangler dev`                                         | Local development         |
-| `npx wrangler deploy`                                      | Deploy to Cloudflare      |
-| `npx wrangler types`                                       | Generate TypeScript types |
-| `npx wrangler d1 migrations apply DB --local` / `--remote` | Apply D1 migrations       |
+| Command                | Purpose                       |
+| ---------------------- | ----------------------------- |
+| `npm run typecheck`    | `tsc --noEmit`                |
+| `npm run format`       | Format the tree with Prettier |
+| `npm run format:check` | Verify formatting             |
 
-Run `wrangler types` after changing bindings in wrangler.jsonc.
+There is no test suite until Phase 3. Run `typecheck` and `format:check` after every change.
 
-## Node.js Compatibility
+## Things to keep true
 
-https://developers.cloudflare.com/workers/runtime-apis/nodejs/
+- **Read the raw body as text before parsing.** The Ed25519 signature covers the exact bytes, so never call `request.json()` first. GET routes are the only requests served without a signature check.
+- **Components and modals are routed by `custom_id`.** The text before the first `:` must be the command's `definition.name`.
+- **Failures are returned, not thrown.** Handlers return `errorReply`. The `try`/`catch` around dispatch is a backstop.
+- **Core must not depend on the global `Env`.** Each bot has different bindings, so `Env` arrives as a generic. `src/temp-env.d.ts` is the temporary exception.
+- **Registration code runs in Node, not workerd**, and must stay out of the Worker bundle. Do not export it from `src/index.ts`.
+- **Doc comments are full JSDoc**: multi-line, with `@export`, `@param {T} name`, `@returns {T}`, `@type {T}`, and `@interface` + `@property` where they apply.
+- **Prettier owns formatting**: tabs, LF, single quotes, 140 columns.
 
-## Errors
-
-- **Error 1102** (CPU/Memory exceeded): Retrieve limits from `/workers/platform/limits/`
-- **All errors**: https://developers.cloudflare.com/workers/observability/errors/
-
-## Product Docs
-
-Retrieve API references and limits from:
-`/kv/` · `/r2/` · `/d1/` · `/durable-objects/` · `/queues/` · `/vectorize/` · `/workers-ai/` · `/agents/`
-
-## Best Practices (conditional)
-
-If the application uses Durable Objects or Workflows, refer to the relevant best practices:
-
-- Durable Objects: https://developers.cloudflare.com/durable-objects/best-practices/rules-of-durable-objects/
-- Workflows: https://developers.cloudflare.com/workflows/build/rules-of-workflows/
+Cloudflare APIs and limits change. Check https://developers.cloudflare.com/workers/ rather than relying on memory.

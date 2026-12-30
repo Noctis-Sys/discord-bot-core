@@ -61,7 +61,7 @@ npm run db:migrate:local   # first run, and after pulling new migrations — see
 npm run dev                # wrangler dev on http://localhost:8787
 ```
 
-`GET /health` returns `OK`, and `GET /legal/*` serves the legal pages (see [Legal](#legal)). Any other request without a valid Discord signature gets a `401`.
+`GET /health` returns `OK`. Any other request without a valid Discord signature gets a `401`.
 
 Discord has to be able to reach the endpoint, so point a public tunnel at it (e.g. `cloudflared tunnel --url http://localhost:8787`) and paste that URL into the dev app's **Interactions Endpoint URL** in the Discord Developer Portal. Discord probes the endpoint when you save it, including with a deliberately bad signature, and rejects it unless the Worker fails that request correctly.
 
@@ -132,15 +132,6 @@ Other scripts:
 | `npm run cf-typegen`        | Regenerate `worker-configuration.d.ts` from `wrangler.jsonc` and `.dev.vars` |
 | `npm run typecheck`         | `tsc --noEmit` over `src/` and `scripts/`                                    |
 | `npm run format`            | Prettier, write (`format:check` to verify)                                   |
-
-## Legal
-
-The Worker serves the bot's legal pages, for the **Terms of Service URL** and **Privacy Policy URL** fields in the Discord Developer Portal:
-
-- `GET /legal/terms-of-service`
-- `GET /legal/privacy-policy`
-
-Both proxy the pages hosted on the Cloudflare Pages site `https://kingbot-c36.pages.dev` (`/terms-of-service` and `/privacy-policy`). Their sources are `docs/terms-of-service.html` and `docs/privacy-policy.html`.
 
 ## Project layout
 

@@ -1,7 +1,7 @@
 import { InteractionResponseType, InteractionType, MessageFlags, type APIInteraction } from 'discord-api-types/v10';
 import { verifyKey } from 'discord-interactions';
 import { commandMap } from './commands/index';
-import { errorReply } from './util/errorHandling';
+import { errorReply } from './errorReply';
 
 /**
  * The type of a route handler function.
@@ -20,8 +20,6 @@ type RouteHandler = (request: Request, env: Env, ctx: ExecutionContext) => Promi
  */
 const routes: Record<string, RouteHandler> = {
 	'/health': () => new Response('OK', { status: 200 }),
-	'/legal/terms-of-service': () => fetch('https://kingbot-c36.pages.dev/terms-of-service'),
-	'/legal/privacy-policy': () => fetch('https://kingbot-c36.pages.dev/privacy-policy'),
 };
 
 /**
