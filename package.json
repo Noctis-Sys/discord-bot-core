@@ -1,0 +1,37 @@
+{
+	"name": "kingbot",
+	"version": "1.0.0",
+	"private": true,
+	"scripts": {
+		"deploy": "wrangler deploy",
+		"dev": "wrangler dev",
+		"start": "wrangler dev",
+		"cf-typegen": "wrangler types",
+		"format": "prettier --write .",
+		"format:check": "prettier --check .",
+		"typecheck": "tsc --noEmit",
+		"register:dev:guild": "tsx --env-file=.dev.vars scripts/register.ts guild",
+		"register:dev:clear-guild": "tsx --env-file=.dev.vars scripts/register.ts clear-guild",
+		"register:prod:guild": "tsx --env-file=.env scripts/register.ts guild",
+		"register:prod:global": "tsx --env-file=.env scripts/register.ts global",
+		"register:prod:clear-guild": "tsx --env-file=.env scripts/register.ts clear-guild",
+		"register:prod:clear-global": "tsx --env-file=.env scripts/register.ts clear-global",
+		"db:migrate:local": "wrangler d1 migrations apply DB --local",
+		"db:migrate:remote": "wrangler d1 migrations apply DB --remote"
+	},
+	"engines": {
+		"node": ">=20.6"
+	},
+	"devDependencies": {
+		"@types/node": "^26.2.0",
+		"prettier": "3.9.6",
+		"prettier-plugin-sql": "0.20.0",
+		"tsx": "^4.23.12",
+		"typescript": "^5.5.2",
+		"wrangler": "^4.125.0"
+	},
+	"dependencies": {
+		"discord-api-types": "^0.38.53",
+		"discord-interactions": "^4.4.0"
+	}
+}
