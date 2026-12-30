@@ -2,23 +2,14 @@ import { InteractionResponseType, InteractionType, MessageFlags, type APIInterac
 import { verifyKey } from 'discord-interactions';
 import { commandMap } from './commands/index';
 import { errorReply } from './errorReply';
-
-/**
- * The type of a route handler function.
- * @callback RouteHandler
- * @param {Request} request The incoming request.
- * @param {Env} env The environment variables.
- * @param {ExecutionContext} ctx The execution context.
- * @returns {Promise<Response> | Response} The response to send back to the client.
- */
-type RouteHandler = (request: Request, env: Env, ctx: ExecutionContext) => Promise<Response> | Response;
+import type { RouteHandler } from './types';
 
 /**
  * A record of route handlers for the application.
  * Each key is a route path, and each value is a function that handles requests to that path.
- * @type {Record<string, RouteHandler>}
+ * @type {Record<string, RouteHandler<Env>>}
  */
-const routes: Record<string, RouteHandler> = {
+const routes: Record<string, RouteHandler<Env>> = {
 	'/health': () => new Response('OK', { status: 200 }),
 };
 

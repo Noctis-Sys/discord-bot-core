@@ -1,6 +1,6 @@
 import { createInterface } from 'node:readline/promises';
 import { commands } from '../src/commands/index';
-import type { Command } from '../src/commands/types';
+import type { Command } from '../src/types';
 import type { RESTPostAPIApplicationCommandsJSONBody } from 'discord-api-types/v10';
 
 const SCOPES = ['guild', 'global', 'clear-guild', 'clear-global'] as const;

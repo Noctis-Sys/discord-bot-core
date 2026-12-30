@@ -1,5 +1,5 @@
 import { InteractionResponseType } from 'discord-api-types/v10';
-import type { Command } from './types';
+import type { Command } from '../types';
 
 /**
  * A simple command that responds with "Pong" when invoked, used to check if the bot is alive and responsive.

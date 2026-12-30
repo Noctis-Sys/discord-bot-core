@@ -1,5 +1,5 @@
 import { ping } from './ping';
-import type { Command } from './types';
+import type { Command } from '../types';
 
 /**
  * Array of all commands in the bot. Used during registration and for command lookup.
