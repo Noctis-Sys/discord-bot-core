@@ -43,82 +43,80 @@ export function createBot<E extends CoreEnv>(config: BotConfig<E>): ExportedHand
 			}
 
 			const interaction = JSON.parse(body) as APIInteraction;
-
-			// Answer Discord's Ping to validate the endpoint
-			if (interaction.type === InteractionType.Ping) {
-				return Response.json({ type: InteractionResponseType.Pong });
-			}
-
-			// Route basic bot command interactions to their respective handlers
-			if (interaction.type === InteractionType.ApplicationCommand) {
-				try {
-					const command = commandMap.get(interaction.data.name);
-					if (!command) {
-						console.error(`[createBot:command:${interaction.data.name}] Unknown command`);
-						return Response.json(errorReply('Unknown command'));
-					}
-					return Response.json(await command.handler(interaction, env, ctx));
-				} catch (error) {
-					console.error(`[createBot:command:${interaction.data.name}] Error handling command:`, error);
-					return Response.json(errorReply('An error occurred while processing the command. Please try again later.'));
+			switch (interaction.type) {
+				// Answer Discord's Ping to validate the endpoint
+				case InteractionType.Ping: {
+					return Response.json({ type: InteractionResponseType.Pong });
 				}
-			}
-
-			// Route autocomplete interactions to their respective handlers
-			if (interaction.type === InteractionType.ApplicationCommandAutocomplete) {
-				try {
-					const command = commandMap.get(interaction.data.name);
-					if (!command || !command.autocomplete) {
-						console.error(`[createBot:autocomplete:${interaction.data.name}] Unknown command or autocomplete not implemented`);
+				// Route basic bot command interactions to their respective handlers
+				case InteractionType.ApplicationCommand: {
+					try {
+						const command = commandMap.get(interaction.data.name);
+						if (!command) {
+							console.error(`[createBot:command:${interaction.data.name}] Unknown command`);
+							return Response.json(errorReply('Unknown command'));
+						}
+						return Response.json(await command.handler(interaction, env, ctx));
+					} catch (error) {
+						console.error(`[createBot:command:${interaction.data.name}] Error handling command:`, error);
+						return Response.json(errorReply('An error occurred while processing the command. Please try again later.'));
+					}
+				}
+				// Route autocomplete interactions to their respective handlers
+				case InteractionType.ApplicationCommandAutocomplete: {
+					try {
+						const command = commandMap.get(interaction.data.name);
+						if (!command || !command.autocomplete) {
+							console.error(`[createBot:autocomplete:${interaction.data.name}] Unknown command or autocomplete not implemented`);
+							return Response.json({
+								type: InteractionResponseType.ApplicationCommandAutocompleteResult,
+								data: { choices: [] },
+							});
+						}
+						return Response.json(await command.autocomplete(interaction, env, ctx));
+					} catch (error) {
+						console.error(`[createBot:autocomplete:${interaction.data.name}] Error handling autocomplete:`, error);
 						return Response.json({
 							type: InteractionResponseType.ApplicationCommandAutocompleteResult,
 							data: { choices: [] },
 						});
 					}
-					return Response.json(await command.autocomplete(interaction, env, ctx));
-				} catch (error) {
-					console.error(`[createBot:autocomplete:${interaction.data.name}] Error handling autocomplete:`, error);
-					return Response.json({
-						type: InteractionResponseType.ApplicationCommandAutocompleteResult,
-						data: { choices: [] },
-					});
 				}
-			}
-
-			// Route component interactions to their respective handlers keyed on the custom_id prefix (the command name).
-			if (interaction.type === InteractionType.MessageComponent) {
-				const commandName = interaction.data.custom_id.split(':')[0];
-				try {
-					const command = commandMap.get(commandName);
-					if (!command || !command.componentHandler) {
-						console.error(`[createBot:component:${commandName}] Unknown command or component handler not implemented`);
-						return Response.json(errorReply('Unknown command or component handler not implemented'));
+				// Route component interactions to their respective handlers keyed on the custom_id prefix (the command name).
+				case InteractionType.MessageComponent: {
+					const commandName = interaction.data.custom_id.split(':')[0];
+					try {
+						const command = commandMap.get(commandName);
+						if (!command || !command.componentHandler) {
+							console.error(`[createBot:component:${commandName}] Unknown command or component handler not implemented`);
+							return Response.json(errorReply('Unknown command or component handler not implemented'));
+						}
+						return Response.json(await command.componentHandler(interaction, env, ctx));
+					} catch (error) {
+						console.error(`[createBot:component:${commandName}] Error handling component ${interaction.data.custom_id}:`, error);
+						return Response.json(errorReply('An error occurred while processing the component. Please try again later.'));
 					}
-					return Response.json(await command.componentHandler(interaction, env, ctx));
-				} catch (error) {
-					console.error(`[createBot:component:${commandName}] Error handling component ${interaction.data.custom_id}:`, error);
-					return Response.json(errorReply('An error occurred while processing the component. Please try again later.'));
 				}
-			}
-
-			// Route modal submit interactions to their respective handlers keyed on the custom_id prefix (the command name).
-			if (interaction.type === InteractionType.ModalSubmit) {
-				const commandName = interaction.data.custom_id.split(':')[0];
-				try {
-					const command = commandMap.get(commandName);
-					if (!command || !command.modalHandler) {
-						console.error(`[createBot:modal:${commandName}] Unknown command or modal handler not implemented`);
-						return Response.json(errorReply('Unknown command or modal handler not implemented'));
+				// Route modal submit interactions to their respective handlers keyed on the custom_id prefix (the command name).
+				case InteractionType.ModalSubmit: {
+					const commandName = interaction.data.custom_id.split(':')[0];
+					try {
+						const command = commandMap.get(commandName);
+						if (!command || !command.modalHandler) {
+							console.error(`[createBot:modal:${commandName}] Unknown command or modal handler not implemented`);
+							return Response.json(errorReply('Unknown command or modal handler not implemented'));
+						}
+						return Response.json(await command.modalHandler(interaction, env, ctx));
+					} catch (error) {
+						console.error(`[createBot:modal:${commandName}] Error handling modal submit ${interaction.data.custom_id}:`, error);
+						return Response.json(errorReply('An error occurred while processing the modal. Please try again later.'));
 					}
-					return Response.json(await command.modalHandler(interaction, env, ctx));
-				} catch (error) {
-					console.error(`[createBot:modal:${commandName}] Error handling modal submit ${interaction.data.custom_id}:`, error);
-					return Response.json(errorReply('An error occurred while processing the modal. Please try again later.'));
+				}
+				default: {
+					// If the interaction type is not recognized, return a 400 Bad Request response.
+					return new Response('Unhandled interaction type', { status: 400 });
 				}
 			}
-
-			// If the interaction type is not recognized, return a 400 Bad Request response.
-			return new Response('Unhandled interaction type', { status: 400 });
 		},
 	};
 }
