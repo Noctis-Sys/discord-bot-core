@@ -3,7 +3,6 @@ import type { CoreEnv, BotConfig } from './types';
 import { type APIInteraction, InteractionResponseType, InteractionType } from 'discord-api-types/v10';
 import { errorReply } from './errorReply';
 
-// TODO: Reword the component and modal fallback replies once kingbot has moved to this package. Until then they match kingbot's text exactly.
 /**
  * Creates the Worker for a bot. It serves the configured GET routes, verifies Discord's request signature on
  * everything else, and dispatches each interaction to the matching command.

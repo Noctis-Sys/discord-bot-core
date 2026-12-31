@@ -13,15 +13,15 @@ Turn this repo, currently an exact copy of kingbot, into `@noctis-sys/discord-bo
 
 ## Decisions already made
 
-| Decision | Reason |
-|---|---|
-| One repo per bot, plus this core repo | Each bot gets its own history, deploys and visibility |
-| This repo is a package, not a GitHub template | Templates are copied, so fixes would not reach bots |
-| Installed from GitHub by tag, not published to npm | No registry or token needed while the repo is public |
-| Ships TypeScript source, no build step | Wrangler and tsx both compile it |
-| `register` has its own entry point | It is Node code and must stay out of the Worker bundle |
-| `discord-api-types` is a peer dependency | The bot and core must share one copy, because enums from two copies are different types |
-| Core never uses the global `Env` | Each bot has different bindings, so `Env` arrives as a generic |
+| Decision                                           | Reason                                                                                  |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| One repo per bot, plus this core repo              | Each bot gets its own history, deploys and visibility                                   |
+| This repo is a package, not a GitHub template      | Templates are copied, so fixes would not reach bots                                     |
+| Installed from GitHub by tag, not published to npm | No registry or token needed while the repo is public                                    |
+| Ships TypeScript source, no build step             | Wrangler and tsx both compile it                                                        |
+| `register` has its own entry point                 | It is Node code and must stay out of the Worker bundle                                  |
+| `discord-api-types` is a peer dependency           | The bot and core must share one copy, because enums from two copies are different types |
+| Core never uses the global `Env`                   | Each bot has different bindings, so `Env` arrives as a generic                          |
 
 **The test for what belongs here:** would a bot with completely different commands still need it?
 
@@ -105,7 +105,7 @@ Move `src/commands/types.ts` to `src/types.ts`, then define:
 ### 2b. `createBot` in `src/createBot.ts`
 
 ```ts
-export function createBot<E extends CoreEnv>(config: BotConfig<E>): ExportedHandler<E>
+export function createBot<E extends CoreEnv>(config: BotConfig<E>): ExportedHandler<E>;
 ```
 
 - Build `commandMap` inside the function from `config.commands`, outside `fetch`, so it is built once and not on every request
@@ -126,7 +126,7 @@ export interface AccessRule {
 	roleIds?: (string | undefined)[];
 }
 
-export function isAllowed(interaction: APIInteraction, rule: AccessRule): boolean
+export function isAllowed(interaction: APIInteraction, rule: AccessRule): boolean;
 ```
 
 - Anyone in `userIds` passes anywhere, including DMs
@@ -137,19 +137,19 @@ export function isAllowed(interaction: APIInteraction, rule: AccessRule): boolea
 
 Cases to think through before calling it done:
 
-| Case | Expected |
-|---|---|
-| Owner in a DM | allowed |
-| Right server, right role | allowed |
-| Right server, no matching role | denied |
-| Wrong server, matching role ID | denied |
-| Empty rule `{}` | denied |
-| `roleIds: [undefined]` | denied |
+| Case                           | Expected |
+| ------------------------------ | -------- |
+| Owner in a DM                  | allowed  |
+| Right server, right role       | allowed  |
+| Right server, no matching role | denied   |
+| Wrong server, matching role ID | denied   |
+| Empty rule `{}`                | denied   |
+| `roleIds: [undefined]`         | denied   |
 
 ### 2d. `runRegister` in `src/register.ts`
 
 ```ts
-export function runRegister(commands: RegisterableCommand[]): void
+export function runRegister(commands: RegisterableCommand[]): void;
 ```
 
 - Move `scripts/register.ts` here and replace the `commands` import with the parameter
@@ -204,7 +204,7 @@ export type { Command, CoreEnv, BotConfig, RouteHandler } from './types';
 }
 ```
 
-   Keep `discord-api-types` in `devDependencies` too, so the core can typecheck itself. Keep the `typecheck`, `format` and `format:check` scripts. `private` only blocks publishing to npm. Installing from GitHub still works.
+Keep `discord-api-types` in `devDependencies` too, so the core can typecheck itself. Keep the `typecheck`, `format` and `format:check` scripts. `private` only blocks publishing to npm. Installing from GitHub still works.
 
 2. Write `test/smoke.ts`, run with `npm test` through tsx. Use `node:assert`, a generated Ed25519 key pair and a small inline test command. Cover:
    - Signed Discord ping returns type 1
@@ -315,6 +315,7 @@ runRegister(commands);
 ## Out of scope for now
 
 - `getUserOption` helper (`aura` and `duel` each do their own lookup). Good first `v1.1.0` feature.
+- Reword the component and modal fallback replies in `createBot`, once kingbot has moved over. Until then they match kingbot's text exactly.
 - Deferred replies with `ctx.waitUntil`
 - Grouping kingbot's sens and charge files into `src/features/`
 - A starter template repo for new bots
