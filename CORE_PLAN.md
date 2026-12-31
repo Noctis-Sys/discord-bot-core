@@ -121,16 +121,17 @@ Today it reads `env.KINGSMAN265_HQ` directly. Make the bot pass the rule in:
 
 ```ts
 export interface AccessRule {
-	ownerId?: string;
-	guildId?: string;
+	userIds?: (string | undefined)[];
+	guildIds?: (string | undefined)[];
 	roleIds?: (string | undefined)[];
 }
 
 export function isAllowed(interaction: APIInteraction, rule: AccessRule): boolean
 ```
 
-- The owner passes anywhere, including DMs
-- Otherwise the user needs at least one of `roleIds`, inside `guildId`
+- Anyone in `userIds` passes anywhere, including DMs
+- Otherwise the user needs at least one of `roleIds`, inside one of `guildIds`
+- All three are lists, so the core does not assume a bot has one owner or one server. Sharing `roleIds` across servers is safe, because Discord role IDs are unique.
 - `APIInteraction` replaces today's four-type union
 - **It must fail closed.** An ID that is unset must never match. Watch for `undefined === undefined`: today's owner check would return `true` if both `OWNER_ID` and the user were missing. Discord always sends a user, so this is not a live bug, but shared code should not depend on that.
 
@@ -265,8 +266,8 @@ import type { APIInteraction } from 'discord-api-types/v10';
 
 export const isAllowed = (interaction: APIInteraction, env: Env): boolean =>
 	checkAccess(interaction, {
-		ownerId: env.OWNER_ID,
-		guildId: env.KINGSMAN265_HQ,
+		userIds: [env.OWNER_ID],
+		guildIds: [env.KINGSMAN265_HQ],
 		roleIds: [env.KINGSMAN265_HQ_STAFF],
 	});
 ```
