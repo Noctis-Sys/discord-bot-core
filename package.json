@@ -2,23 +2,35 @@
 	"name": "@noctis-sys/discord-bot-core",
 	"version": "0.1.0",
 	"private": true,
+	"type": "module",
+	"files": [
+		"src"
+	],
+	"exports": {
+		".": "./src/index.ts",
+		"./register": "./src/register.ts"
+	},
 	"scripts": {
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
+		"test": "tsx test/smoke.ts",
 		"typecheck": "tsc --noEmit"
 	},
 	"engines": {
 		"node": ">=20.6"
 	},
+	"dependencies": {
+		"discord-interactions": "^4.4.0"
+	},
+	"peerDependencies": {
+		"discord-api-types": "^0.38.53"
+	},
 	"devDependencies": {
 		"@cloudflare/workers-types": "^5.20261227.1",
 		"@types/node": "^26.2.0",
+		"discord-api-types": "^0.38.53",
 		"prettier": "3.9.6",
 		"tsx": "^4.23.12",
 		"typescript": "^5.5.2"
-	},
-	"dependencies": {
-		"discord-api-types": "^0.38.53",
-		"discord-interactions": "^4.4.0"
 	}
 }
