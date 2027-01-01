@@ -8,7 +8,7 @@ Guidance for coding agents working in this repository. `CLAUDE.md` imports this 
 
 It is **not a bot** and is never deployed. It has no Worker, bindings, secrets or database. Bots install it from GitHub by tag, and it ships TypeScript source with no build step.
 
-The repo began as a copy of a bot called kingbot and is being refactored in phases. **`CORE_PLAN.md` is the source of truth** for the phases, their checks and the design decisions. Until Phase 2 is finished, `src/commands/`, `src/util/verification.ts`, `scripts/register.ts` and `src/temp-env.d.ts` are leftovers waiting to be moved or deleted.
+The repo began as a copy of a bot called kingbot and is being refactored in phases. **`CORE_PLAN.md` is the source of truth** for the phases, their checks and the design decisions. Phases 1 to 3 cover this repo. Phase 4 moves kingbot onto the package and happens in the kingbot repo.
 
 ## What belongs here
 
@@ -23,7 +23,7 @@ Ask: **would a bot with completely different commands still need it?** If not, i
 5. **Do not commit or push** unless Carter asks.
 6. If the code disagrees with `CORE_PLAN.md`, stop and say so.
 
-## Target layout
+## Layout
 
 ```
 src/
@@ -45,16 +45,18 @@ test/
 | `npm run typecheck`    | `tsc --noEmit`                |
 | `npm run format`       | Format the tree with Prettier |
 | `npm run format:check` | Verify formatting             |
+| `npm test`             | Run `test/smoke.ts` with tsx  |
 
-There is no test suite until Phase 3. Run `typecheck` and `format:check` after every change.
+Run `typecheck`, `format:check` and `npm test` after every change. The type checks in `test/smoke.ts` only run under `typecheck`, because tsx strips types without checking them.
 
 ## Things to keep true
 
 - **Read the raw body as text before parsing.** The Ed25519 signature covers the exact bytes, so never call `request.json()` first. GET routes are the only requests served without a signature check.
 - **Components and modals are routed by `custom_id`.** The text before the first `:` must be the command's `definition.name`.
 - **Failures are returned, not thrown.** Handlers return `errorReply`. The `try`/`catch` around dispatch is a backstop.
-- **Core must not depend on the global `Env`.** Each bot has different bindings, so `Env` arrives as a generic. `src/temp-env.d.ts` is the temporary exception.
+- **Core must not depend on the global `Env`.** Each bot has different bindings, so `Env` arrives as a generic.
 - **Registration code runs in Node, not workerd**, and must stay out of the Worker bundle. Do not export it from `src/index.ts`.
+- **Tests must never contact Discord.** `test/smoke.ts` replaces `fetch` for the whole run. Keep it that way for anything that touches registration.
 - **Doc comments are full JSDoc**: multi-line, with `@export`, `@param {T} name`, `@returns {T}`, `@type {T}`, and `@interface` + `@property` where they apply.
 - **Prettier owns formatting**: tabs, LF, single quotes, 140 columns.
 
